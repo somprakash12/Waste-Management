@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Status – Waste Manage</title>
+  <meta name="description" content="Real-time tracking of your waste reports. Monitor status updates live." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .status-page { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    /* ── Live Indicator ── */
+    .live-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1.2rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .live-dot {
+      width: 10px; height: 10px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 var(--green-glow);
+      animation: live-pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes live-pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(34,197,94,0.6); }
+      70%  { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+      100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    }
+
+    .refresh-info {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .refresh-countdown {
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.2);
+      border-radius: 999px;
+      padding: 0.2rem 0.6rem;
+      font-weight: 700;
+      color: var(--green);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      min-width: 5em;
+      text-align: center;
+    }
+
+    .btn-refresh {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(34,197,94,0.08);
+      border: 1px solid rgba(34,197,94,0.25);
+      color: var(--green);
+      border-radius: var(--radius-sm);
+      padding: 0.3rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-refresh:hover {
+      background: rgba(34,197,94,0.18);
+    }
+
+    .btn-refresh.spinning .refresh-icon {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .refresh-icon { display: inline-block; }
+
+    /* ── Last updated ── */
+    #last-updated {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Timeline ── */
+    .timeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 1.5rem 0;
+      position: relative;
+    }
+
+    .tl-step {
+      flex: 1;
+      text-align: center;
+      position: relative;
+    }
+
+    .tl-step::after {
+      content: '';
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      right: -50%;
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+      transition: background 0.5s;
+    }
+
+    .tl-step:last-child::after { display: none; }
+
+    .tl-step.active-line::after {
+      background: linear-gradient(90deg, var(--green), var(--border));
+    }
+
+    .tl-dot {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--border);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      margin: 0 auto 0.4rem;
+      position: relative;
+      z-index: 1;
+      transition: all 0.5s;
+    }
+
+    .tl-dot.active {
+      background: var(--green);
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(34,197,94,0.2), 0 0 12px var(--green-glow);
+    }
+
+    /* Current step gets animated ring */
+    .tl-dot.current-step {
+      animation: ring-pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes ring-pulse {
+      0%   { box-shadow: 0 0 0 4px rgba(34,197,94,0.3), 0 0 12px var(--green-glow); }
+      50%  { box-shadow: 0 0 0 10px rgba(34,197,94,0.08), 0 0 20px var(--green-glow); }
+      100% { box-shadow: 0 0 0 4px rgba(34,197,94,0.3), 0 0 12px var(--green-glow); }
+    }
+
+    .tl-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .tl-label.active { color: var(--green); }
+
+    /* ── Report detail card ── */
+    .report-detail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 1.2rem;
+      transition: all 0.25s;
+      animation: cardIn 0.4s ease both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .report-detail-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-green);
+    }
+
+    /* Updated flash animation */
+    .report-detail-card.status-updated {
+      animation: flashGreen 1s ease;
+    }
+
+    @keyframes flashGreen {
+      0%   { box-shadow: 0 0 0 0 rgba(34,197,94,0.6); border-color: var(--green); }
+      50%  { box-shadow: 0 0 0 8px rgba(34,197,94,0.1); }
+      100% { box-shadow: none; border-color: var(--border); }
+    }
+
+    .rdc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card2);
+    }
+
+    .rdc-body  { padding: 1.2rem; }
+    .rdc-image { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+    .rdc-meta  { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.8rem; }
+    .rdc-meta-item { font-size: 0.82rem; }
+    .rdc-meta-item span { color: var(--text-muted); display: block; font-size: 0.74rem; }
+
+    /* ── Summary stats ── */
+    .status-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .ss-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      text-align: center;
+    }
+
+    .ss-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1;
+    }
+
+    .ss-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.25rem;
+    }
+
+    .ss-card.pending   .ss-number { color: var(--warning); }
+    .ss-card.progress  .ss-number { color: var(--info); }
+    .ss-card.completed .ss-number { color: var(--green); }
+    .bg-image {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  opacity: 0.25;        /* subtle */
+  filter: blur(4px);    /* 🔥 important */
+
+  z-index: -1;
+}
+  </style>
+</head>
+<body>
+<img src="azq.jpg" alt="s" class="bg-image">
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand"><span class="logo-icon">♻️</span>WasteManage</a>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <div class="navbar-links" id="navLinks">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html" id="nav-dashboard">Dashboard</a>
+    <a href="report.html">Report Waste</a>
+    <a href="status.html" class="active">Track Status</a>
+    <a href="admin.html" id="nav-admin" class="hidden">Admin Panel</a>
+    <a href="login.html" id="nav-login" class="hidden">Login</a>
+    <button class="btn-logout" id="nav-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="status-page">
+  <div class="page-header" style="padding-top:1rem;">
+    <h1>📡 Real-Time <span style="color:var(--green);">Status Tracker</span></h1>
+    <p>Your complaint statuses update automatically every 30 seconds.</p>
+  </div>
+
+  <!-- Live tracking bar -->
+  <div class="live-bar mt-3">
+    <div class="live-indicator">
+      <div class="live-dot"></div>
+      LIVE TRACKING
+    </div>
+    <div class="refresh-info">
+      <span id="last-updated">Fetching…</span>
+      <span class="refresh-countdown" id="countdown">30s</span>
+      <button class="btn-refresh" id="manualRefresh" onclick="manualRefresh()">
+        <span class="refresh-icon" id="refresh-icon">🔄</span> Refresh Now
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary stats -->
+  <div class="status-summary" id="status-summary" style="display:none;">
+    <div class="ss-card">
+      <div class="ss-number" id="ss-total">0</div>
+      <div class="ss-label">Total Reports</div>
+    </div>
+    <div class="ss-card pending">
+      <div class="ss-number" id="ss-pending">0</div>
+      <div class="ss-label">⏳ Pending</div>
+    </div>
+    <div class="ss-card progress">
+      <div class="ss-number" id="ss-progress">0</div>
+      <div class="ss-label">🔧 In Progress</div>
+    </div>
+    <div class="ss-card completed">
+      <div class="ss-number" id="ss-completed">0</div>
+      <div class="ss-label">✅ Completed</div>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterReports('all', this)" id="filter-all">All</button>
+    <button class="filter-btn" onclick="filterReports('Pending', this)" id="filter-pending">⏳ Pending</button>
+    <button class="filter-btn" onclick="filterReports('In Progress', this)" id="filter-progress">🔧 In Progress</button>
+    <button class="filter-btn" onclick="filterReports('Completed', this)" id="filter-completed">✅ Completed</button>
+  </div>
+
+  <!-- Reports list -->
+  <div id="reports-container">
+    <div class="empty-state"><span class="loader"></span></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+  requireAuth();
+
+  let allReports      = [];
+  let currentFilter   = 'all';
+  let countdownVal    = 30;
+  let countdownTimer  = null;
+  let refreshInterval = null;
+  // Track previous statuses to detect changes
+  let prevStatuses    = {};
+
+  // ── Timeline renderer ──
+  function renderTimeline(status) {
+    const steps = ['Pending', 'In Progress', 'Completed'];
+    const idx   = steps.indexOf(status);
+    return `
+      <div class="timeline">
+        ${steps.map((s, i) => `
+          <div class="tl-step ${i < idx ? 'active-line' : ''}">
+            <div class="tl-dot ${i <= idx ? 'active' : ''} ${i === idx ? 'current-step' : ''}">
+              ${i < idx ? '✓' : i === idx ? '●' : i + 1}
+            </div>
+            <div class="tl-label ${i <= idx ? 'active' : ''}">${s}</div>
+          </div>
+        `).join('')}
+      </div>`;
+  }
+
+  // ── Badge helper ──
+  function statusBadge(status) {
+    const map = {
+      'Pending':     'badge-pending',
+      'In Progress': 'badge-progress',
+      'Completed':   'badge-completed'
+    };
+    return `<span class="badge ${map[status] || ''}">${status}</span>`;
+  }
+
+  // ── Update summary stats ──
+  function updateSummary(reports) {
+    const total     = reports.length;
+    const pending   = reports.filter(r => r.status === 'Pending').length;
+    const progress  = reports.filter(r => r.status === 'In Progress').length;
+    const completed = reports.filter(r => r.status === 'Completed').length;
+
+    document.getElementById('ss-total').textContent     = total;
+    document.getElementById('ss-pending').textContent   = pending;
+    document.getElementById('ss-progress').textContent  = progress;
+    document.getElementById('ss-completed').textContent = completed;
+
+    const summaryEl = document.getElementById('status-summary');
+    if (total > 0) summaryEl.style.display = '';
+  }
+
+  // ── Render reports ──
+  function renderReports(reports) {
+    const container = document.getElementById('reports-container');
+
+    if (!reports.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <p>No reports found for this filter.<br>
+          <a href="report.html" style="color:var(--green);">Submit a report</a> to get started.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = reports.map((r, idx) => `
+      <div class="report-detail-card" id="card-${r._id}" style="animation-delay:${idx * 0.06}s">
+        ${r.imageUrl ? `<img src="${r.imageUrl}" class="rdc-image" alt="Waste report photo" />` : ''}
+        <div class="rdc-header">
+          <div>
+            <strong>${r.wasteType}</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.15rem;">
+              🆔 ${r._id.slice(-8).toUpperCase()}
+            </div>
+          </div>
+          ${statusBadge(r.status)}
+        </div>
+        <div class="rdc-body">
+          ${renderTimeline(r.status)}
+          <div class="rdc-meta">
+            <div class="rdc-meta-item">
+              <span>📍 Location</span>${r.location}
+            </div>
+            <div class="rdc-meta-item">
+              <span>📅 Submitted</span>${new Date(r.createdAt).toLocaleString('en-IN')}
+            </div>
+            ${r.description ? `
+              <div class="rdc-meta-item" style="grid-column:1/-1;">
+                <span>📝 Description</span>${r.description}
+              </div>` : ''}
+            ${r.adminNote ? `
+              <div class="rdc-meta-item" style="grid-column:1/-1;">
+                <span>🔔 Admin Note</span>
+                <em style="color:var(--green);">${r.adminNote}</em>
+              </div>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── Filter reports ──
+  function filterReports(status, btn) {
+    currentFilter = status;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const filtered = status === 'all' ? allReports
+                   : allReports.filter(r => r.status === status);
+    renderReports(filtered);
+  }
+
+  // ── Detect status changes and flash cards ──
+  function detectChanges(newReports) {
+    newReports.forEach(r => {
+      const prev = prevStatuses[r._id];
+      if (prev && prev !== r.status) {
+        // Status changed — flash the card after render
+        setTimeout(() => {
+          const card = document.getElementById(`card-${r._id}`);
+          if (card) {
+            card.classList.add('status-updated');
+            setTimeout(() => card.classList.remove('status-updated'), 1100);
+          }
+        }, 200);
+        showToast(`🔔 Status updated: "${r.wasteType}" → ${r.status}`, 'info', 5000);
+      }
+      prevStatuses[r._id] = r.status;
+    });
+  }
+
+  // ── Fetch reports from API ──
+  async function loadReports(isManual = false) {
+    try {
+      const newReports = await api.get('/api/reports/my');
+
+      // Detect changes before updating
+      detectChanges(newReports);
+
+      allReports = newReports;
+      updateSummary(allReports);
+      filterReports(currentFilter, document.querySelector('.filter-btn.active'));
+
+      // Update "last updated" timestamp
+      const now = new Date();
+      document.getElementById('last-updated').textContent =
+        'Updated ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      if (isManual) showToast('✅ Reports refreshed!', 'success', 2000);
+
+    } catch (err) {
+      if (isManual) showToast('❌ Failed to fetch reports', 'error');
+    }
+  }
+
+  // ── Manual refresh button ──
+  function manualRefresh() {
+    const btn  = document.getElementById('manualRefresh');
+    const icon = document.getElementById('refresh-icon');
+    btn.classList.add('spinning');
+    icon.classList.add('spinning');
+
+    loadReports(true).finally(() => {
+      btn.classList.remove('spinning');
+      icon.classList.remove('spinning');
+      // Reset countdown
+      resetCountdown();
+    });
+  }
+
+  // ── Countdown timer ──
+  function resetCountdown() {
+    clearInterval(countdownTimer);
+    countdownVal = 30;
+    updateCountdown();
+
+    countdownTimer = setInterval(() => {
+      countdownVal--;
+      updateCountdown();
+      if (countdownVal <= 0) {
+        loadReports();
+        countdownVal = 30;
+      }
+    }, 1000);
+  }
+
+  function updateCountdown() {
+    const el = document.getElementById('countdown');
+    el.textContent = `${countdownVal}s`;
+    // Color warning below 10s
+    el.style.color = countdownVal <= 10 ? 'var(--warning)' : 'var(--green)';
+    el.style.borderColor = countdownVal <= 10 ? 'rgba(245,158,11,0.3)' : 'rgba(34,197,94,0.2)';
+  }
+
+  // ── Initialise ──
+  loadReports();
+  resetCountdown();
+
+  // Cleanup on page unload
+  window.addEventListener('unload', () => {
+    clearInterval(countdownTimer);
+  });
+</script>
+</body>
+</html>

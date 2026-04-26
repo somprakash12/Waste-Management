@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waste Manage – Smart Waste Management System</title>
+  <meta name="description" content="Report waste, track collection, and make your city cleaner with Waste Manage." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── Home page specific styles ── */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 5rem 1rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% -20%, rgba(34,197,94,0.18) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.25);
+      border-radius: 999px;
+      padding: 0.35rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--green);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 { line-height: 1.15; }
+    .hero h1 .highlight {
+      background: linear-gradient(135deg, var(--green), var(--teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin: 1rem auto 2rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Floating stats bar */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+      padding: 1.5rem 2rem;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4rem;
+    }
+
+    .stats-bar-item { text-align: center; }
+    .stats-bar-number {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .stats-bar-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Features section */
+    .features { padding: 0 1rem 4rem; }
+    .section-title {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .section-title h2 span { color: var(--green); }
+    .section-title p { font-size: 0.95rem; margin-top: 0.5rem; }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.8rem;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: linear-gradient(180deg, var(--green), var(--teal));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-green);
+      transform: translateY(-4px);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 { margin-bottom: 0.5rem; }
+
+    /* How it works */
+    .how-it-works { padding: 0 1rem 4rem; }
+
+    .steps {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .step {
+      flex: 1 1 200px;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      position: relative;
+    }
+
+    .step-number {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0 auto 1rem;
+    }
+
+    /* CTA banner */
+    .cta-banner {
+      margin: 0 1rem 4rem;
+      background: linear-gradient(135deg, var(--green-dark) 0%, #0f4023 100%);
+      border: 1px solid rgba(34,197,94,0.3);
+      border-radius: var(--radius-lg);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    .cta-banner h2 { margin-bottom: 0.8rem; }
+    .cta-banner p  { margin-bottom: 1.8rem; }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    /* Animated counter */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .stats-bar-number { animation: countUp 0.6s ease both; }
+    body {
+  position: relative;
+  z-index: 1;
+}
+body {
+  margin: 0;
+  padding: 0;
+  position: relative;
+  z-index: 0;
+}
+
+/* Background Image */
+.bg-image {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  opacity: 0.25;
+  filter: blur(6px);
+
+  z-index: -2;   /* 🔥 IMPORTANT */
+}
+
+/* White overlay */
+.bg-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  background: rgba(255, 255, 255, 0.6);
+
+  z-index: -1;   /* 🔥 IMPORTANT */
+}
+.navbar,
+.dashboard,
+.container,
+.main {
+  position: relative;
+  z-index: 1;
+}
+  </style>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<body>
+<!-- <img src="aa.png" alt="s" class="bg-img"> -->
+<div class="bg-overlay"></div>
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar">
+  <!-- Logo -->
+  <a href="index.html" class="navbar-brand">
+    <span class="logo-icon">🌱</span>
+    Waste<span class="highlight">Flow</span>
+  </a>
+
+  <!-- Hamburger -->
+  <button class="hamburger" id="hamburger" aria-label="Toggle Menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <!-- Links -->
+  <div class="navbar-links" id="navLinks">
+    <a href="index.html" class="active">Home</a>
+    <a href="dashboard.html" id="nav-dashboard">Dashboard</a>
+    <a href="report.html">Report Waste</a>
+    <a href="status.html">Track Status</a>
+    <a href="admin.html" id="nav-admin" class="hidden">Admin Panel</a>
+    <a href="login.html" id="nav-login" class="login-btn">Login</a>
+    <button class="logout-btn hidden" id="nav-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero">
+  <!-- <img src="1FJJf2POpkwPyiM301opLv_lfDSOQFXX8YiWoiEwCYrDzxxrjxd-1YWaYSXRjBMuYH77lRfgteNY14ZO7VH9o7ZTlXVft9Q6Z189FYHfipUdGZSlLzw0lxHR6uw1VdQcHSx7_u_AY-qc6Akjm3xgR.jpg" class="hero-bg" /> -->
+  <div class="hero-overlay"></div> <!-- ADD THIS LINE -->
+
+  <div class="hero-content">
+    <div class="hero-badge">🌍 Smart City Initiative</div>
+
+    <h1>
+      Make Your City<br>
+      <span class="highlight">Cleaner & Greener</span>
+    </h1>
+
+    <p class="hero-sub">
+      Report waste instantly, track collection in real-time, and help build a
+      cleaner environment for everyone.
+    </p>
+
+    <div class="hero-cta">
+      <a href="report.html" class="btn btn-primary">📸 Report Waste Now</a>
+      <a href="status.html" class="btn btn-outline">📍 Track Status</a>
+      <a id="hero-auth-btn" href="login.html" class="btn btn-outline">
+        🔐 Secure Login
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ STATS BAR ══════════════ -->
+<div class="stats-bar">
+  <div class="stats-bar-item">
+    <div class="stats-bar-number" id="stat-total">—</div>
+    <div class="stats-bar-label">Reports Submitted</div>
+  </div>
+  <div class="stats-bar-item">
+    <div class="stats-bar-number" id="stat-completed">—</div>
+    <div class="stats-bar-label">Issues Resolved</div>
+  </div>
+  <div class="stats-bar-item">
+    <div class="stats-bar-number" id="stat-pending">—</div>
+    <div class="stats-bar-label">Pending Action</div>
+  </div>
+  <div class="stats-bar-item">
+    <div class="stats-bar-number">4.8★</div>
+    <div class="stats-bar-label">Citizen Rating</div>
+  </div>
+</div>
+
+<!-- ══════════════ FEATURES ══════════════ -->
+<section class="features">
+  <div class="container">
+    <div class="section-title">
+      <h2>Why <span>WasteManage</span>?</h2>
+      <p>A complete ecosystem to make waste management smarter and faster.</p>
+    </div>
+
+    <div class="grid-3">
+      <a href="report.html" class="feature-card" style="display:block;cursor:pointer;text-decoration:none;color:inherit;">
+        <div class="feature-icon">📸</div>
+        <h3>Instant Reporting</h3>
+        <p>Upload a photo and location of any waste issue in seconds. No complex forms.</p>
+        <div style="margin-top:0.8rem;font-size:0.78rem;color:var(--green);font-weight:600;">→ Report Now</div>
+      </a>
+      <a href="status.html" class="feature-card" style="display:block;cursor:pointer;text-decoration:none;color:inherit;">
+        <div class="feature-icon">📡</div>
+        <h3>Real-Time Tracking</h3>
+        <p>Monitor the status of your complaint — Pending, In Progress, or Completed.</p>
+        <div style="margin-top:0.8rem;font-size:0.78rem;color:var(--green);font-weight:600;">→ Track Status</div>
+      </a>
+      <a href="login.html" class="feature-card" style="display:block;cursor:pointer;text-decoration:none;color:inherit;">
+        <div class="feature-icon">🛡️</div>
+        <h3>Secure Login</h3>
+        <p>JWT-based authentication ensures your data is private and secure.</p>
+        <div style="margin-top:0.8rem;font-size:0.78rem;color:var(--green);font-weight:600;">→ Login Securely</div>
+      </a>
+      <a href="admin.html" class="feature-card" style="display:block;cursor:pointer;text-decoration:none;color:inherit;">
+        <div class="feature-icon">🧹</div>
+        <h3>Admin Control</h3>
+        <p>Municipality staff can view all complaints and update statuses in one panel.</p>
+        <div style="margin-top:0.8rem;font-size:0.78rem;color:var(--green);font-weight:600;">→ Admin Panel</div>
+      </a>
+      <a href="dashboard.html" class="feature-card" style="display:block;cursor:pointer;text-decoration:none;color:inherit;">
+        <div class="feature-icon">📊</div>
+        <h3>Analytics Dashboard</h3>
+        <p>Visual stats help understand waste hotspots and resolution efficiency.</p>
+        <div style="margin-top:0.8rem;font-size:0.78rem;color:var(--green);font-weight:600;">→ View Dashboard</div>
+      </a>
+      <a href="report.html" class="feature-card" style="display:block;cursor:pointer;text-decoration:none;color:inherit;">
+        <div class="feature-icon">♻️</div>
+        <h3>Waste Segregation</h3>
+        <p>Categorize waste as Dry, Wet, Hazardous, E-Waste, or Medical for proper handling.</p>
+        <div style="margin-top:0.8rem;font-size:0.78rem;color:var(--green);font-weight:600;">→ Report Waste</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ HOW IT WORKS ══════════════ -->
+<section class="how-it-works">
+  <div class="container">
+    <div class="section-title">
+      <h2>How It <span>Works</span></h2>
+      <p>Three simple steps to a cleaner neighborhood.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>Sign Up</h3>
+        <p>Create a free account as a citizen or admin in under a minute.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>Report</h3>
+        <p>Photograph the waste, enter the location, select the type, and submit.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>Track</h3>
+        <p>Follow your complaint's journey until the waste is cleaned up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CTA BANNER ══════════════ -->
+<div class="container">
+  <div class="cta-banner">
+    <h2>Ready to Make a Difference?</h2>
+    <p>Join thousands of citizens who are actively cleaning up their communities.</p>
+    <a href="register.html" class="btn btn-primary" style="font-size:1rem; padding:0.8rem 2.2rem;">
+      Get Started – It's Free
+    </a>
+  </div>
+</div>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer class="footer">
+  <p>♻️ WasteManage — Smart Waste Management System &copy; 2024 | Built for CA2 Project</p>
+</footer>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+  // ── Smart hero auth button ──
+  (function() {
+    const btn  = document.getElementById('hero-auth-btn');
+    const user = getUser();
+    const token = localStorage.getItem('wm_token');
+    if (btn && token && user) {
+      btn.href = user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+      btn.innerHTML = `🚀 Go to Dashboard`;
+      btn.style.background = 'rgba(34,197,94,0.1)';
+    }
+  })();
+
+  // ── Load stats for any logged-in user ──
+  async function loadStats() {
+    const token = localStorage.getItem('wm_token');
+    const user  = getUser();
+    if (!token) {
+      // Show placeholder numbers for guests
+      document.getElementById('stat-total').textContent     = '1.2k+';
+      document.getElementById('stat-completed').textContent = '980+';
+      document.getElementById('stat-pending').textContent   = '240+';
+      return;
+    }
+    try {
+      if (user && user.role === 'admin') {
+        // Admin: fetch real global stats
+        const data = await api.get('/api/reports/stats');
+        document.getElementById('stat-total').textContent     = data.total     ?? '—';
+        document.getElementById('stat-completed').textContent = data.completed ?? '—';
+        document.getElementById('stat-pending').textContent   = data.pending   ?? '—';
+      } else {
+        // Regular user: fetch their own reports for personal stats
+        const reports = await api.get('/api/reports/my');
+        document.getElementById('stat-total').textContent     = reports.length;
+        document.getElementById('stat-completed').textContent = reports.filter(r => r.status === 'Completed').length;
+        document.getElementById('stat-pending').textContent   = reports.filter(r => r.status === 'Pending').length;
+      }
+    } catch (_) {
+      // Silently fail
+    }
+  }
+
+  loadStats();
+</script>
+</body>
+</html>
+
+n

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – Waste Flow</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+
+  background: 
+    linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.9)),
+    
+
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  
+}
+body::before {
+  content: "";
+  position: fixed;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(34,197,94,0.25), transparent);
+  top: -100px;
+  left: -100px;
+  filter: blur(80px);
+  z-index: -1;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(59,130,246,0.2), transparent);
+  bottom: -100px;
+  right: -100px;
+  filter: blur(80px);
+  z-index: -1;
+}
+
+/* NAVBAR FIX */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: white;
+  padding: 1rem 2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+}
+
+/* MAIN WRAPPER */
+.dashboard {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+/* 🔥 WELCOME FIXED */
+.welcome {
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  color: white;
+  padding: 2rem;
+  border-radius: 18px;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 15px 35px rgba(34,197,94,0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.welcome h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+/* BUTTON */
+.welcome a {
+  background: white;
+  color: #15803d;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* STATS IMPROVED */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+}
+
+.card h2 {
+  font-size: 2.2rem;
+  margin: 0;
+}
+
+.card:nth-child(1) h2 { color: #22c55e; }
+.card:nth-child(2) h2 { color: orange; }
+.card:nth-child(3) h2 { color: #3b82f6; }
+.card:nth-child(4) h2 { color: #16a34a; }
+
+/* REPORT SECTION */
+.reports {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 1.5rem;
+}
+
+.report {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+.report img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.report-body {
+  padding: 1rem;
+}
+
+.report-body h4 {
+  margin: 0;
+}
+
+/* STATUS BADGES */
+.badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.pending { background: #fff3cd; color: #b45309; }
+.progress { background: #dbeafe; color: #1d4ed8; }
+.done { background: #dcfce7; color: #15803d; }
+
+.bg-img {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  /* opacity: 0.9; 🔥 reduce this (0.12–0.2 best) */
+
+  z-index: -1;
+  pointer-events: none;
+}
+body {
+  margin: 0;
+  background: #f9fafb;
+}
+
+
+</style>
+</head>
+
+<body>
+<img src="aa.png" alt="a" class="bg-img">
+<!-- NAVBAR -->
+<div class="navbar">
+  <h2>♻ Waste Flow</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="report.html">Report</a>
+    <a href="status.html">Status</a>
+    <button onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="dashboard">
+
+  <!-- WELCOME -->
+  <div class="welcome">
+    <div>
+      <h2>Welcome back 👋</h2>
+      <p>Track and manage your waste reports</p>
+    </div>
+    <a href="report.html" style="background:white;color:green;padding:10px 15px;border-radius:8px;">+ New Report</a>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="card">
+      <h2 id="total">0</h2>
+      <p>Total Reports</p>
+    </div>
+    <div class="card">
+      <h2 id="pending">0</h2>
+      <p>Pending</p>
+    </div>
+    <div class="card">
+      <h2 id="progress">0</h2>
+      <p>In Progress</p>
+    </div>
+    <div class="card">
+      <h2 id="done">0</h2>
+      <p>Completed</p>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <h3>Recent Reports</h3>
+  <div class="reports" id="reports"></div>
+
+</div>
+
+<script src="js/api.js"></script>
+<script>
+async function load() {
+  const reports = await api.get('/api/reports/my');
+
+  document.getElementById('total').innerText = reports.length;
+  document.getElementById('pending').innerText = reports.filter(r=>r.status==='Pending').length;
+  document.getElementById('progress').innerText = reports.filter(r=>r.status==='In Progress').length;
+  document.getElementById('done').innerText = reports.filter(r=>r.status==='Completed').length;
+
+  const container = document.getElementById('reports');
+
+  container.innerHTML = reports.slice(0,4).map(r=>`
+    <div class="report">
+      ${r.imageUrl ? `<img src="${r.imageUrl}">` : `<div style="height:180px;background:#eee"></div>`}
+      <div class="report-body">
+        <h4>${r.wasteType}</h4>
+        <p>📍 ${r.location}</p>
+        <span class="badge ${
+          r.status==='Pending' ? 'pending' :
+          r.status==='In Progress' ? 'progress' : 'done'
+        }">${r.status}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+load();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Login – Waste Manage</title>
+  <meta name="description" content="Securely login to your Waste Manage account with JWT-based authentication." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── Login page extra styles ── */
+    .auth-page {
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(34,197,94,0.07) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(20,184,166,0.06) 0%, transparent 50%),
+        var(--bg-dark);
+    }
+
+    .auth-box {
+      animation: slideUp 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* Secure badge at top */
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: rgba(34,197,94,0.08);
+      border: 1px solid rgba(34,197,94,0.2);
+      border-radius: 999px;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--green);
+      margin: 0 auto 1.2rem;
+      width: fit-content;
+      letter-spacing: 0.05em;
+    }
+
+    .secure-badge .lock-icon { font-size: 0.9rem; }
+
+    /* Password field with toggle */
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper input {
+      padding-right: 2.8rem;
+      width: 100%;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: color 0.2s;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .pw-toggle:hover { color: var(--green); }
+
+    /* Remember me row */
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+      font-size: 0.82rem;
+    }
+
+    .remember-label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember-label input[type="checkbox"] {
+      accent-color: var(--green);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* JWT info banner */
+    .jwt-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      background: rgba(59,130,246,0.08);
+      border: 1px solid rgba(59,130,246,0.2);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.9rem;
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: var(--info);
+    }
+
+    .jwt-info .info-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
+
+    /* Login button states */
+    #login-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    #login-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.08) 100%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    #login-btn:hover::after { opacity: 1; }
+
+    /* Demo credentials card */
+    .demo-card {
+      background: rgba(34,197,94,0.04);
+      border: 1px dashed rgba(34,197,94,0.25);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 1rem;
+      margin-top: 1.2rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .demo-card strong { color: var(--green); }
+
+    /* Security indicators at bottom */
+    .security-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .sec-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .sec-item .dot {
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.7); }
+    }
+
+    /* Error shake animation */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake { animation: shake 0.4s ease; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <span class="logo-icon">♻️</span>WasteManage
+  </a>
+  <div class="navbar-links">
+    <a href="index.html">Home</a>
+    <a href="register.html">Register</a>
+  </div>
+</nav>
+
+<!-- ══════════════ LOGIN BOX ══════════════ -->
+<div class="auth-page">
+  <div class="auth-box">
+
+    <!-- Secure badge -->
+    <div class="secure-badge">
+      <span class="lock-icon">🔒</span> SSL SECURED · JWT AUTH
+    </div>
+
+    <h2>Welcome Back 👋</h2>
+    <p class="auth-subtitle">Login to manage waste reports</p>
+
+    <form id="loginForm" novalidate autocomplete="on">
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email"
+               placeholder="you@example.com" required
+               autocomplete="email" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="password" name="password"
+                 placeholder="Your password" required
+                 autocomplete="current-password" />
+          <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Toggle password visibility">
+            👁️
+          </button>
+        </div>
+      </div>
+
+      <!-- Remember me row -->
+      <div class="remember-row">
+        <label class="remember-label">
+          <input type="checkbox" id="remember-me" />
+          Remember me (7 days)
+        </label>
+      </div>
+
+      <!-- Error message -->
+      <p id="error-msg" class="hidden" style="color:var(--danger); font-size:0.85rem; margin-bottom:0.8rem; background:rgba(239,68,68,0.08); padding:0.6rem 0.8rem; border-radius:var(--radius-sm); border:1px solid rgba(239,68,68,0.2);"></p>
+
+      <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+        🔐 Login Securely
+      </button>
+    </form>
+
+    <!-- JWT info banner -->
+    <div class="jwt-info">
+      <span class="info-icon">ℹ️</span>
+      <span>Your session is protected by a <strong style="color:#60a5fa">JSON Web Token (JWT)</strong>. It expires automatically after 7 days for your security.</span>
+    </div>
+
+    <div class="auth-switch">
+      Don't have an account? <a href="register.html">Register here</a>
+    </div>
+
+    <!-- Security indicators -->
+    <div class="security-row">
+      <div class="sec-item"><span class="dot"></span> 256-bit Encrypted</div>
+      <div class="sec-item"><span class="dot"></span> bcrypt Hashed</div>
+      <div class="sec-item"><span class="dot"></span> JWT Signed</div>
+    </div>
+
+    <!-- Demo credentials -->
+    <div class="demo-card">
+      <strong>🧪 Demo Credentials</strong><br>
+      👤 User: <code>user@demo.com</code> / <code>demo123</code><br>
+      🛡️ Admin: <code>admin@demo.com</code> / <code>admin123</code>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+  // Redirect if already logged in
+  const protectedPages = ["dashboard.html", "report.html", "status.html"];
+
+const currentPage = window.location.pathname.split("/").pop();
+
+if (protectedPages.includes(currentPage)) {
+  if (!localStorage.getItem("token")) {
+    window.location.href = "login.html";
+  }
+}
+
+  // ── Password visibility toggle ──
+  const pwToggle = document.getElementById('pw-toggle');
+  const pwInput  = document.getElementById('password');
+
+  pwToggle.addEventListener('click', () => {
+    const isHidden = pwInput.type === 'password';
+    pwInput.type = isHidden ? 'text' : 'password';
+    pwToggle.textContent = isHidden ? '🙈' : '👁️';
+    pwToggle.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+  });
+
+  // ── Login form submit ──
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const remember = document.getElementById('remember-me').checked;
+    const btn      = document.getElementById('login-btn');
+    const errMsg   = document.getElementById('error-msg');
+    const form     = document.getElementById('loginForm');
+
+    errMsg.classList.add('hidden');
+    errMsg.textContent = '';
+
+    // Basic validation
+    if (!email || !password) {
+      errMsg.textContent = '⚠️ Please fill in all fields.';
+      errMsg.classList.remove('hidden');
+      form.classList.add('shake');
+      setTimeout(() => form.classList.remove('shake'), 400);
+      return;
+    }
+
+    // Email format check
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errMsg.textContent = '⚠️ Please enter a valid email address.';
+      errMsg.classList.remove('hidden');
+      return;
+    }
+
+    // Show loading state
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> Authenticating…';
+
+    try {
+      const data = await api.post('/api/auth/login', { email, password });
+
+      // Save token and user info
+      localStorage.setItem('wm_token', data.token);
+      localStorage.setItem('wm_user', JSON.stringify(data.user));
+
+      // Store login timestamp for expiry display
+      localStorage.setItem('wm_login_time', Date.now().toString());
+
+      showToast(`✅ Welcome back, ${data.user.name}!`, 'success');
+
+      setTimeout(() => {
+        window.location.href = data.user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+      }, 900);
+
+    } catch (err) {
+      const msg = err.message || 'Login failed. Please try again.';
+      errMsg.textContent = '❌ ' + msg;
+      errMsg.classList.remove('hidden');
+      form.classList.add('shake');
+      setTimeout(() => form.classList.remove('shake'), 400);
+      btn.disabled = false;
+      btn.innerHTML = '🔐 Login Securely';
+    }
+  });
+</script>
+</body>
+</html>
